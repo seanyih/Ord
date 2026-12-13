@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0ebe0"><title>Ord</title>
+<style>
+:root{--paper:#f0ebe0;--ink:#302b25;--soft:#695e51;--rule:#302b2525;--serif:Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.35 var(--serif);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body,button{-webkit-user-select:none;user-select:none}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:0;background:none;padding:0;min-height:44px;touch-action:manipulation}
+button:active{opacity:.55}
+[hidden]{display:none!important}
+svg{height:24px;width:24px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;display:block}
+main,aside{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#tape{flex:1;overflow:hidden;touch-action:none;min-height:0}
+#track{height:100%;will-change:transform}
+article{height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:20px 7%;margin:auto;max-width:610px;overflow-wrap:anywhere}
+h1{font-weight:bold;line-height:1.17;margin:0 0 .22em}
+i{font-size:15px;color:#696969;white-space:pre-wrap}
+.meaning{font-size:22px;margin:21px 0 4px;line-height:1.23}
+em{font-size:15px;color:var(--soft)}
+#bar{display:flex;justify-content:space-between;width:min(76%,290px);margin:0 auto 15px}
+#bar button,header button{width:54px;display:grid;place-items:center}
+#bar button:disabled{visibility:hidden}
+#heart[aria-pressed=true] svg{fill:var(--ink)}
+aside{max-width:640px;margin:auto;z-index:1}
+header{display:flex;align-items:center;padding:10px 14px 6px 7px;gap:4px;font-size:25px}
+header svg{width:21px}
+#listChoice{display:flex;align-items:center;gap:10px}
+#listChoice svg{width:17px;height:17px;stroke-width:2.4}
+#menu{position:absolute;top:calc(59px + env(safe-area-inset-top));left:61px;z-index:2;background:var(--paper);box-shadow:0 2px 15px #302b2533;padding:3px}
+#menu button{display:block;text-align:left;padding:12px 19px;width:100%;font-size:18px}
+.scroll{overflow-y:auto;overflow-x:hidden;flex:1;padding:0 7% 28px;overscroll-behavior:contain}
+#rows button{width:100%;text-align:left;display:flex;align-items:baseline;gap:12px;padding:15px 0;border-bottom:1px solid var(--rule);touch-action:pan-y;overflow-wrap:anywhere}
+#rows b{font-size:18px;max-width:50%}
+#rows span{color:var(--soft);font-size:15px;flex:1}
+#rows p{margin:60px auto;text-align:center;font-style:italic;color:var(--soft)}
+h2{font-size:20px;margin:20px 0 6px}
+label{display:flex;align-items:center;gap:9px;min-height:42px;cursor:pointer}
+input{width:18px;height:18px;accent-color:var(--soft);margin:0}
+#topics{display:grid;grid-template-columns:1fr 1fr;gap:0 5px;font-size:16px}
+#apply{width:100%;background:var(--ink);color:var(--paper);height:50px;font-size:19px}
+#apply:disabled{opacity:.55}
+details{margin-top:26px;color:var(--soft)}
+summary{cursor:pointer}
+pre{font:14px/1.5 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+@media(max-height:520px){article{padding:5px 6%}.meaning{margin:9px 0 3px;font-size:18px}em,i{font-size:13px}#bar{margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){#track{transition:none!important}}
+</style></head>
+<body>
+<main><div id="tape"><div id="track"></div></div>
+<nav id="bar">
+<button id="list" aria-label="Word lists"><svg viewBox="0 0 24 24"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg></button>
+<button id="heart" aria-label="Like"><svg viewBox="0 0 24 24"><path d="M12 21 3.6 12.5C-1.6 7 5.8-.2 11 5.2L12 6.3 13 5.2C18.2-.2 25.6 7 20.4 12.5Z"/></svg></button>
+<button id="learn" aria-label="Mark as learned"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<button id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 5h3m5 0h10M3 12h10m5 0h3M3 19h4m5 0h9"/><circle cx="8.5" cy="5" r="2.4"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="9.5" cy="19" r="2.4"/></svg></button>
+</nav></main>
+<aside id="panel" hidden>
+<header><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id="listChoice"><span>Liked words</span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+<div id="title">Settings</div></header>
+<div id="menu" hidden><button>Liked words</button><button>Learned words</button></div>
+<div class="scroll" id="rows"></div>
+<div class="scroll" id="options" hidden></div>
+<button id="apply" hidden>Apply</button>
+</aside>
+<script>
+__ENGINE__
+function startOrd(raw,topics,state,deep,attribution,credits) {
+const $=id=>document.getElementById(id), el=(tag,txt)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;return x};
+const reader=rotation(raw,topics,state,Date.now()), fonts=['Georgia','Palatino','Times New Roman'];
+const tape=$('tape'), track=$('track'), panel=$('panel'), menu=$('menu');
+let pending=null, receive=null;
+function deliver(){if(receive && pending){const cb=receive;receive=null;const msg=pending;pending=null;cb(msg)}}
+window.receiveSave=cb=>{receive=cb;deliver()};
+function store(){pending=JSON.stringify(state);deliver()}
+const opened=reader.token(deep);
+if(opened!=null)reader.open(opened,true);
+let timer,busy=false,touch=null;
+function page(c,mid){
+ const x=el('article');x.setAttribute('aria-hidden',String(!mid));
+ const data=reader.read(c);
+ if(!data){x.append(el('em','No words remaining'));return x}
+ const {name,pos,forms,text,sense}=data;
+ const title=el('h1',name);title.lang='sv';
+ title.style.fontSize=Math.min(innerHeight<520 ? 29 : name.length>8 ? 35 : 41,innerWidth*1.29/Math.max(...name.split(' ').map(v=>v.length)))+'px';
+ x.append(title,el('i',pos+(forms?'   '+forms:'')));
+ for(let k=0;k<text.length;k+=2){
+   const n=(k+2*sense)%text.length, p=el('div',text[n]);p.className='meaning';
+   const eg=el('em',text[n+1]);eg.lang='sv';x.append(p,eg);
+ }
+ return x
+}
+function render(){
+ clearTimeout(timer);touch=null;busy=false;
+ document.documentElement.style.setProperty('--serif','"'+fonts[state.font]+'",serif');
+ track.style.transition='none';track.style.transform='translateY(-100%)';
+ track.replaceChildren(...[-1,0,1].map(d=>page(reader.at(d),!d)));
+ for(const art of track.children){
+   const h=art.querySelector('h1');
+   if(!h)continue;
+   let px=parseFloat(h.style.fontSize);
+   while((h.scrollWidth>h.clientWidth || art.scrollHeight>art.clientHeight+2) && px>16)h.style.fontSize=--px+'px';
+   if(art.scrollHeight>art.clientHeight+2){art.style.justifyContent='flex-start';art.style.overflowY='auto';art.style.touchAction='pan-y'}
+ }
+ const w=reader.read(reader.at()), liked=!!w&&reader.likes.has(w.id), learned=!!w&&reader.learned.has(w.id);
+ $('heart').disabled=$('learn').disabled=!w;
+ $('heart').setAttribute('aria-pressed',liked);$('heart').setAttribute('aria-label',liked?'Unlike':'Like');
+ $('learn').setAttribute('aria-label',learned?'Restore word':'Mark as learned');
+ $('learn').querySelector('path').setAttribute('d',learned?'M4 14a8 8 0 1 1 15 3M1 11l3 4 4-3':'M6 6l12 12M6 18 18 6');
+ timer=setTimeout(()=>{reader.advance(Date.now());render()},Math.max(150,reader.due()-Date.now()+50));
+}
+function step(delta){
+ if(busy)return;busy=true;touch=null;
+ track.style.transition='transform 205ms cubic-bezier(.2,.65,.3,1)';
+ track.style.transform='translateY('+(-100-100*delta)+'%)';
+ setTimeout(()=>{if(delta){reader.move(delta);store()}render()},211)
+}
+tape.onpointerdown=e=>{
+ if(busy||!e.isPrimary)return;
+ tape.setPointerCapture(e.pointerId);touch={y:e.clientY,dy:0};track.style.transition='none';
+};
+tape.onpointermove=e=>{
+ if(!touch||!e.isPrimary)return;
+ touch.dy=Math.max(-tape.clientHeight,Math.min(tape.clientHeight,e.clientY-touch.y));
+ track.style.transform='translateY(calc(-100% + '+touch.dy+'px))';
+};
+tape.onpointerup=e=>{
+ if(!touch||!e.isPrimary)return;
+ const dy=e.clientY-touch.y;
+ step(Math.abs(dy)>tape.clientHeight*.18 ? -Math.sign(dy) : 0)
+};
+tape.onpointercancel=()=>{if(touch)step(0)};
+tape.onwheel=e=>{if(!busy && Math.abs(e.deltaY)>12)step(Math.sign(e.deltaY))};
+document.onkeydown=e=>{
+ if(e.key==='Escape')closePanel();
+ if(panel.hidden && ['ArrowUp','ArrowDown'].includes(e.key))step(e.key==='ArrowDown'?1:-1)
+};
+function toggle(field){if(busy)return;const w=reader.read(reader.at());if(w){reader.toggle(field,w.id);store();render()}}
+$('heart').onclick=()=>toggle('likes');$('learn').onclick=()=>toggle('learned');
+function sheet(settings){
+ panel.hidden=false;menu.hidden=true;$('listChoice').hidden=$('rows').hidden=settings;
+ $('title').hidden=$('options').hidden=$('apply').hidden=!settings;
+}
+function closePanel(){panel.hidden=true;menu.hidden=true;render()}
+$('back').onclick=closePanel;
+$('listChoice').onclick=()=>menu.hidden=!menu.hidden;
+panel.addEventListener('click',e=>{if(!e.target.closest('#menu,#listChoice'))menu.hidden=true});
+$('list').onclick=()=>lists('likes');
+menu.children[0].onclick=()=>lists('likes');menu.children[1].onclick=()=>lists('learned');
+function lists(field){
+ sheet(false);
+ const list=$('rows'),title=field==='likes'?'Liked words':'Learned words';
+ $('listChoice').firstChild.textContent=title;
+ for(const b of menu.children)b.style.fontWeight=b.textContent===title?'bold':'normal';
+ list.replaceChildren();list.scrollTop=0;
+ const items=Array.from(reader[field]).map(id=>reader.read(reader.token(id))).filter(Boolean);
+ const sort=new Intl.Collator('sv');
+ items.sort((a,b)=>sort.compare(a.name,b.name));
+ function empty(){list.append(el('p','No '+title.toLowerCase()+' yet.'))}
+ if(!items.length)empty();
+ let offset=0;
+ function more(){
+ for(const w of items.slice(offset,offset+80)){
+   const btn=el('button');btn.append(el('b',w.name),el('span',w.text.filter((_,i)=>i%2===0).join(' / ')));
+   list.append(btn);
+   let x=null,dx=0,drag=false;
+   btn.onpointerdown=e=>{x=e.clientX;dx=0;drag=false;btn.setPointerCapture(e.pointerId)};
+   btn.onpointermove=e=>{if(x===null)return;dx=e.clientX-x;if(Math.abs(dx)>8)drag=true;if(drag)btn.style.transform='translateX('+dx+'px)'};
+   btn.onpointercancel=()=>{x=null;btn.style.transform=''};
+   btn.onpointerup=()=>{
+     x=null;btn.style.transform='';
+     if(Math.abs(dx)>btn.clientWidth*.30){
+       reader.toggle(field,w.id);store();btn.remove();render();
+       if(list.children.length<20 && offset<items.length)more();
+       if(!list.children.length)empty();
+     }
+   };
+   btn.onclick=()=>{if(!drag){reader.open(reader.token(w.id));store();closePanel()}};
+ }
+ offset+=80
+ }
+ more();list.onscroll=()=>{if(offset<items.length && list.scrollHeight-list.scrollTop-list.clientHeight<300)more()}
+}
+$('settings').onclick=()=>{
+ sheet(true);const root=$('options');root.replaceChildren();root.scrollTop=0;
+ const draft={bands:state.bands.slice(),topics:state.topics.slice(),likedOnly:state.likedOnly,font:state.font,size:state.size,hours:state.hours};
+ function check(){
+   const ok=draft.bands.length && (draft.topics.length || draft.likedOnly);
+   $('apply').disabled=!ok;$('apply').textContent=ok?'Apply':'Choose a level and topic'
+ }
+ function section(title,id){
+   root.append(el('h2',title));const box=el('div');box.id=id;root.append(box);return box
+ }
+ function choice(box,name,active,change,radio=false){
+   const l=el('label'),input=el('input');input.type=radio?'radio':'checkbox';input.name=box.id;input.checked=active;
+   l.append(input,document.createTextNode(name));box.append(l);input.onchange=()=>{change(input.checked);check()};return l
+ }
+ function multi(box,key,name,value){
+   choice(box,name,draft[key].includes(value),on=>{draft[key]=draft[key].filter(x=>x!==value);if(on)draft[key].push(value)})
+ }
+ const levels=section('Level','bands');
+ ['Beginner','Intermediate','Advanced'].forEach((s,i)=>multi(levels,'bands',s,'ABC'[i]));
+ const topic=section('Topic','topics');
+ choice(topic,'Liked list',draft.likedOnly,b=>draft.likedOnly=b);
+ for(const name of topics)multi(topic,'topics',name,name);
+ for(const [key,label,options] of [['font','Typeface',fonts],['size','Widget font size',['Large','Medium','Small']],['hours','Refresh',['Every hour','Every 6 hours','Twice a day','Every day']]]){
+   const box=section(label,key);
+   options.forEach((name,i)=>{const value=key==='hours'?[1,6,12,24][i]:i;
+     const l=choice(box,name,draft[key]===value,()=>draft[key]=value,true);
+     if(key==='font')l.style.fontFamily='"'+name+'",serif';
+   })
+ }
+ const detail=el('details'),pre=el('pre');
+ detail.append(el('summary','Sources and credits'),pre);
+ detail.ontoggle=()=>{if(detail.open)pre.textContent=credits+'\n\n'+attribution};
+ root.append(detail);check();
+ $('apply').onclick=()=>{reader.configure(draft);store();closePanel()}
+};
+window.onresize=render;document.addEventListener('visibilitychange',()=>{if(!document.hidden){reader.advance(Date.now());render()}});
+render();
+}
+startOrd(.../*ORD_INPUT*/);
+</script></body></html>

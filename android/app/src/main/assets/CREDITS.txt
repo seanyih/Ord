@@ -1,0 +1,17 @@
+Ord • Swedish vocabulary, edition 1.0.0
+Original headwords and baseline levels from the Swedish-Kelly_M3_CEFR.xls. Swedish Kelly-list, Språkbanken Text, University of Gothenburg, https://doi.org/10.23695/6act-rs25 (CC BY-SA 3.0).
+Inflections use SALDO morphology (Språkbanken, 2017), CC BY 4.0 https://spraakbanken.gu.se/en/resources/saldom
+Definitions and usage were selected, shortened, edited and combined with new material. English and Swedish Wiktionary contributors, CC BY-SA 4.0. English data extracted via Kaikki.org with Wiktextract by Tatu Ylonen. https://kaikki.org/dictionary/Swedish/ and https://sv.wiktionary.org/
+Folkets lexikon, KTH, Swedish–English and English–Swedish, CC BY-SA 2.5 https://folkets-lexikon.csc.kth.se/folkets/om.html
+Tatoeba sentences by the authors in sources.tsv, CC BY 2.0 FR or CC0. https://tatoeba.org/en/terms_of_use
+European Parliament proceedings, 1996–2011, via Philipp Koehn, Europarl: A Parallel Corpus for Statistical Machine Translation (MT Summit 2005), v7 Swedish–English, https://www.statmt.org/europarl/ . Line numbers in sources.tsv. Examples illustrate language and may express speakers' views.
+The adapted dictionary content is shared under CC BY-SA 4.0, subject to the original terms of separately attributed material. License texts and summaries at https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/licenses/by-sa/3.0/ , https://creativecommons.org/licenses/by-sa/2.5/ , https://creativecommons.org/licenses/by/4.0/ and https://creativecommons.org/licenses/by/2.0/fr/
+The dictionary column is a reference link for each lemma. Examples marked Ord were supplied with the sample or written for this edition. Punctuation and case may have been normalized. Source data was automatically matched and selectively reviewed. Topic and sense choices are editorial. Font licenses are included in fonts/.
+
+Additional tools used in preparation include UDPipe (Swedish Talbanken), WordNet 3.0 (Princeton University) for initial topic suggestions and Tatoeba alignment data from ManyThings.org.
+
+Additional lemmas selected from SALDO and the dictionaries listed above. Levels are Ord estimates, not official CEFR assignments. The reference lists were consulted for frequency across learner levels and register. Their frequency tables are not included.
+SVALex, Volodina et al., https://sprakbanken.se/en/resources/svalex (CC BY-NC-SA 4.0). This edition is for noncommercial study. Adapted grading shared under CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
+SweLLex, Volodina et al., https://sprakbanken.se/en/resources/swellex (CC BY 4.0).
+Akademisk ordlista, Ribeck, Jansson and Sköldberg (2017), https://sprakbanken.se/en/resources/ao (CC BY 4.0).
+New phrase examples by Ord. Swedish Academy dictionaries consulted for usage, https://svenska.se/

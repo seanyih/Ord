@@ -1,0 +1,17 @@
+apply plugin: 'com.android.application'
+android {
+    namespace 'se.ord'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'se.ord.svenska'
+        minSdk 26
+        targetSdk 34
+        versionCode 10
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.incremental = false }
